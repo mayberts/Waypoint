@@ -36,7 +36,7 @@ export async function createBookmark(input: CreateBookmarkInput) {
 
     if (meta.faviconUrl) {
       try {
-        const buf = await downloadImage(meta.faviconUrl);
+        const buf = await downloadImage(meta.faviconUrl, url);
         faviconPath = await saveImageBuffer(buf, MAX_FAVICON_BYTES);
       } catch {
         // No favicon available or it failed to download — fine, user can upload one manually.
@@ -44,7 +44,7 @@ export async function createBookmark(input: CreateBookmarkInput) {
     }
     if (meta.ogImageUrl) {
       try {
-        const buf = await downloadImage(meta.ogImageUrl);
+        const buf = await downloadImage(meta.ogImageUrl, url);
         coverImagePath = await saveImageBuffer(buf, MAX_COVER_BYTES);
       } catch {
         // No og:image, or it failed to download — fine, cover stays unset.

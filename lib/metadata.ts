@@ -1,5 +1,5 @@
 import * as cheerio from "cheerio";
-import { safeFetch, readCapped } from "./safe-fetch";
+import { safeFetch, readCapped, bookmarkFetchOptions } from "./safe-fetch";
 
 const MAX_HTML_BYTES = 3 * 1024 * 1024; // 3MB
 const MAX_IMAGE_BYTES = 10 * 1024 * 1024; // 10MB
@@ -16,7 +16,11 @@ export async function fetchPageMetadata(url: string): Promise<PageMetadata> {
   const parsed = new URL(url);
   const domain = parsed.hostname;
 
-  const res = await safeFetch(url, { headers: { Accept: "text/html,application/xhtml+xml" } });
+  const res = await safeFetch(
+    url,
+    { headers: { Accept: "text/html,application/xhtml+xml" } },
+    await bookmarkFetchOptions(url, url)
+  );
   if (!res.ok) throw new Error(`Fetch failed: ${res.status}`);
 
   const contentType = res.headers.get("content-type") || "";
@@ -54,8 +58,8 @@ function resolveUrl(href: string, base: string): string | undefined {
   }
 }
 
-export async function downloadImage(url: string): Promise<Buffer> {
-  const res = await safeFetch(url);
+export async function downloadImage(url: string, bookmarkUrl: string): Promise<Buffer> {
+  const res = await safeFetch(url, undefined, await bookmarkFetchOptions(url, bookmarkUrl));
   if (!res.ok) throw new Error(`Image fetch failed: ${res.status}`);
   return readCapped(res, MAX_IMAGE_BYTES);
 }

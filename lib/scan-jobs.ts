@@ -32,7 +32,7 @@ export async function refreshFaviconsBatch(limit: number): Promise<{ processed: 
         try {
           const meta = await fetchPageMetadata(bookmark.url);
           if (meta.faviconUrl) {
-            const buf = await downloadImage(meta.faviconUrl);
+            const buf = await downloadImage(meta.faviconUrl, bookmark.url);
             faviconPath = await saveImageBuffer(buf, MAX_FAVICON_BYTES);
           }
         } catch {
@@ -75,7 +75,7 @@ export async function refreshCoversBatch(limit: number): Promise<{ processed: nu
         try {
           const meta = await fetchPageMetadata(bookmark.url);
           if (meta.ogImageUrl) {
-            const buf = await downloadImage(meta.ogImageUrl);
+            const buf = await downloadImage(meta.ogImageUrl, bookmark.url);
             coverImagePath = await saveImageBuffer(buf, MAX_COVER_BYTES);
           }
         } catch {
@@ -117,7 +117,7 @@ export async function refetchBookmarkImages(
 
   if (meta.faviconUrl) {
     try {
-      const buf = await downloadImage(meta.faviconUrl);
+      const buf = await downloadImage(meta.faviconUrl, bookmark.url);
       faviconPath = await saveImageBuffer(buf, MAX_FAVICON_BYTES);
       faviconFound = true;
     } catch {
@@ -126,7 +126,7 @@ export async function refetchBookmarkImages(
   }
   if (meta.ogImageUrl) {
     try {
-      const buf = await downloadImage(meta.ogImageUrl);
+      const buf = await downloadImage(meta.ogImageUrl, bookmark.url);
       coverImagePath = await saveImageBuffer(buf, MAX_COVER_BYTES);
       coverFound = true;
     } catch {
