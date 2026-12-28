@@ -62,22 +62,38 @@ async function assertPublicHost(hostname: string) {
   }
 }
 
+/**
+ * Options for fetching `url` on behalf of the bookmark at `bookmarkUrl`. The
+ * owner's own LAN services (e.g. http://192.168.1.36:8585) are fetchable, but
+ * only on the exact host they bookmarked: a public page still can't use an
+ * image link or a redirect to reach a private address.
+ */
+export async function bookmarkFetchOptions(url: string, bookmarkUrl: string): Promise<SafeFetchOptions> {
+  const { hostname } = new URL(bookmarkUrl);
+  if (new URL(url).hostname !== hostname) return {};
+  try {
+    await assertPublicHost(hostname);
+    return {};
+  } catch {
+    return { allowPrivate: true, allowInsecureTls: true };
+  }
+}
+
 export class ResponseTooLargeError extends Error {}
 
 export interface SafeFetchOptions {
   // Skip the private/loopback/link-local IP block. Waypoint is a self-hosted,
   // single-user, auth-gated app whose owner routinely bookmarks their own LAN
   // services (Radarr, a router UI, etc.), so link-liveness checks — which
-  // only read a status code and never parse or store the response body —
-  // need to reach those addresses. Fetches that parse or store body content
-  // (metadata/favicon fetch) must leave this off.
+  // only read a status code — need to reach those addresses, as do metadata
+  // and favicon fetches of a LAN bookmark (see bookmarkFetchOptions). Leave
+  // this off for anything else.
   allowPrivate?: boolean;
   // Skip TLS certificate verification. Self-hosted admin UIs (a UniFi
   // controller, a NAS, etc.) very commonly serve a self-signed certificate,
   // which a browser accepts with a one-time click-through but Node's fetch
-  // rejects outright. Same reasoning as allowPrivate: link checks only read
-  // a status code, so there's no content to be tricked by. Leave this off
-  // for fetches that parse or store body content.
+  // rejects outright. Same scope as allowPrivate: link checks and fetches of
+  // a LAN bookmark only.
   allowInsecureTls?: boolean;
 }
 
